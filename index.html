@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Bratislava: Posledná Nočná Občianska Hliadka</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06090d;font-family:Arial,sans-serif;color:#eaf1f4;touch-action:none}canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between}.panel{background:rgba(8,12,15,.82);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 12px;box-shadow:0 4px 18px #0007}.title{font-weight:800;letter-spacing:1px}.small{font-size:12px;color:#b9c5ca}.bars{position:absolute;left:14px;bottom:72px;width:220px}.bar{height:10px;background:#242a2d;border:1px solid #4b5558;border-radius:6px;margin:5px 0;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:#7ed6a0}.bar.ammo i{background:#dfbd64}.objective{position:absolute;right:14px;top:64px;width:260px}.objective b{color:#f4ce67}
+#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}#cross:before,#cross:after{content:"";position:absolute;background:#e8f3ed}#cross:before{left:8px;top:0;width:2px;height:18px}#cross:after{left:0;top:8px;width:18px;height:2px}.hit{border:1px solid #bfc8c4!important}
+.controls{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:space-between;padding:0 14px;pointer-events:none}.stick,.act{pointer-events:auto;border:1px solid rgba(255,255,255,.18);background:rgba(15,20,23,.72);border-radius:50%;display:grid;place-items:center;user-select:none}.stick{width:110px;height:110px}.stick span{width:46px;height:46px;border-radius:50%;background:#77858955;border:2px solid #aab9bc}.actions{display:flex;align-items:end;gap:8px}.act{width:64px;height:64px;font-weight:800;font-size:12px}.act.fire{width:82px;height:82px;border-color:#b78554;color:#ffd88e}.act.reload{width:58px;height:58px}
+#menu{position:absolute;inset:0;background:linear-gradient(90deg,#071018dd 0%,#07101855 70%,transparent);z-index:5;padding:42px}.brand{font-size:30px;font-weight:900;letter-spacing:2px}.brand em{color:#d5b866;font-style:normal}.sub{color:#9fb0b5;margin-top:8px}.menuBtns{position:absolute;left:42px;bottom:60px;display:flex;gap:10px}.btn{pointer-events:auto;border:1px solid #77868a;background:#172127;color:white;padding:14px 22px;border-radius:6px;font-weight:800}.btn.primary{background:#b18b49;border-color:#d0ad70;color:#101315}.hidden{display:none!important}
+#shop{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 30px));background:#101719f2;border:1px solid #596668;border-radius:10px;padding:18px}.shoprow{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #2b383b;padding:10px 0}.shoprow button{border:0;background:#b18b49;padding:8px 12px;border-radius:5px;color:#111;font-weight:bold}.notice{position:absolute;left:50%;bottom:190px;transform:translateX(-50%);background:#11191bee;border:1px solid #596668;padding:9px 15px;border-radius:6px;font-weight:bold}
+@media(max-width:700px){.objective{width:210px}.bars{bottom:130px;width:180px}.stick{width:96px;height:96px}.act{width:54px;height:54px}.act.fire{width:72px;height:72px}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+<div class="top"><div class="panel"><div class="title">BRATISLAVA <span style="color:#d5b866">— NIGHTWATCH</span></div><div class="small" id="clock">Noc 23:17 · 11°C · Dážď</div></div><div class="panel"><div class="small">ZACHRÁNENÍ</div><div class="title" id="saved">0 / 4</div></div></div>
+<div class="objective panel"><div class="small">AKTUÁLNA MISIA</div><b id="mission">Vyhľadaj rodinu v obchodnom dome</b><div class="small" id="dist">Vzdialenosť 120 m</div></div>
+<div class="bars"><div class="small">ZDRAVIE <span id="hpText">100</span></div><div class="bar"><i id="hpBar"></i></div><div class="small">ZOSTRIENIE ÚROVEŇ <span id="level">1</span></div><div class="bar ammo"><i id="xpBar"></i></div></div>
+<div id="cross"></div>
+<div class="controls"><div class="stick" id="stick"><span id="knob"></span></div><div class="actions"><div class="act" id="interact">ZÁCHRANA</div><div class="act reload" id="reload">R</div><div class="act fire" id="fire">PALBA</div></div></div>
+<div id="notice" class="notice hidden"></div>
+</div>
+<div id="menu"><div class="brand">BRATISLAVA <em>POSLEDNÝ DEŇ</em></div><div class="sub">Zombi apokalypsa · slovenská metropola · Offline režim</div><div class="menuBtns"><button class="btn primary" id="play">HRAŤ TERAZ</button><button class="btn" id="shopBtn">OBCHOD</button></div></div>
+<div id="shop" class="hidden"><div style="display:flex;justify-content:space-between"><b>OBCHOD ODOLNOSTI</b><span>€ <b id="credits">250</b></span></div><div class="shoprow"><span>Munícia · 30 nábojov</span><button id="buyAmmo">Kúpiť · 40</button></div><div class="shoprow"><span>Vylepšenie zbrane · DMG</span><button id="buyDmg">Kúpiť · 90</button></div><div class="shoprow"><span>Lekárnička</span><button id="buyMed">Kúpiť · 55</button></div><div style="text-align:right;margin-top:10px"><button class="btn" id="closeShop">Zatvoriť</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// The app intentionally uses a procedural city: no external model/texture dependencies.
+</script>
+<script src="main.js"></script>
+</body></html>
